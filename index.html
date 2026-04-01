@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sumi CSC Center | Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        :root { 
+            --primary: #00468c; 
+            --secondary: #ffcc00; 
+            --dark: #2c3e50; 
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f0f2f5; overflow-x: hidden; }
+        
+        header { 
+            background: linear-gradient(135deg, var(--primary), #0062c4); 
+            color: white; padding: 40px 20px; text-align: center; 
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0% 100%);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .container { max-width: 1300px; margin: -20px auto 40px; padding: 20px; }
+        .section-header { text-align: center; margin: 40px 0 25px; color: var(--primary); font-size: 1.8rem; font-weight: bold; }
+
+        .services-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; }
+        
+        .card, .hub-item { 
+            background: white; padding: 25px 15px; border-radius: 15px; text-align: center; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: var(--transition); 
+            position: relative; overflow: hidden; animation: fadeInUp 0.6s ease-out both;
+        }
+
+        .card.large-box { 
+            grid-column: span 1; 
+            min-height: 195px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover, .hub-item:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .card i.main-icon { font-size: 3.2rem; margin-bottom: 12px; display: block; }
+        
+        .mini-icons-row { 
+            display: flex; justify-content: center; flex-wrap: wrap; 
+            gap: 10px; margin-top: 15px; padding-top: 12px; border-top: 2px solid #eee; 
+        }
+        .mini-icon { 
+            text-decoration: none; font-size: 1.5rem; padding: 8px; border-radius: 10px; 
+            transition: 0.3s; background: #fff; display: flex; align-items: center; 
+            justify-content: center; min-width: 42px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .mini-icon:hover { transform: scale(1.3); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        .financial-hub { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+            gap: 12px; background: var(--dark); padding: 35px 20px; border-radius: 25px; margin-top: 10px; 
+        }
+        .hub-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; text-decoration: none;}
+        .hub-item i { font-size: 2.4rem; color: var(--secondary); margin-bottom: 10px; display: block; }
+        .hub-item h4 { font-size: 0.9rem; margin: 0; }
+
+        .card-link { text-decoration: none; color: inherit; display: block; }
+
+        .contact-wrapper { 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 30px; 
+            margin-top: 40px; background: #fff; padding: 30px; border-radius: 20px; 
+        }
+        .info-card { display: flex; flex-direction: column; justify-content: center; }
+        .info-row { margin-bottom: 20px; font-size: 1.1rem; color: var(--dark); display: flex; align-items: center; gap: 15px; }
+        .info-row i { color: var(--primary); font-size: 1.4rem; }
+        .call-btn { background: var(--primary); color: white; display: block; text-align: center; padding: 15px; border-radius: 12px; font-weight: bold; text-decoration: none; transition: 0.3s; }
+
+        .whatsapp-float { position: fixed; bottom: 25px; right: 25px; background: #25d366; color: white; width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; z-index: 1000; box-shadow: 0 5px 15px rgba(0,0,0,0.2); text-decoration: none; }
+        footer { text-align: center; padding: 30px; background: #1a1a1a; color: #888; margin-top: 50px; }
+
+        @media (max-width: 1100px) { .services-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 700px) { .services-grid { grid-template-columns: repeat(2, 1fr); } .contact-wrapper { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Sumi CSC Center</h1>
+    <p>Premium Digital Solutions & Financial Services</p>
+</header>
+
+<div class="container">
+    <h2 class="section-header">Online Services</h2>
+    <div class="services-grid">
+        <a href="https://beneficiary.nha.gov.in/" target="_blank" class="card-link">
+            <div class="card" onmouseenter="playTickSound()"><i class="fa-solid fa-notes-medical main-icon" style="color: #27ae60;"></i><h3>Ayushman</h3></div>
+        </a>
+        <a href="https://web.whatsapp.com/" target="_blank" class="card-link">
+            <div class="card" onmouseenter="playTickSound()"><i class="fa-brands fa-whatsapp main-icon" style="color: #25d366;"></i><h3>Join Whatsapp</h3></div>
+        </a>
+        <a href="https://cscsafar.in/" target="_blank" class="card-link">
+            <div class="card" onmouseenter="playTickSound()"><i class="fa-solid fa-train-subway main-icon" style="color: #00468c;"></i><h3>IRCTC Safar</h3></div>
+        </a>
+        <a href="https://shramadhan.jharkhand.gov.in/home" target="_blank" class="card-link">
+            <div class="card" onmouseenter="playTickSound()"><i class="fa-solid fa-person-digging main-icon" style="color: #f39c12;"></i><h3>e-Shram</h3></div>
+        </a>
+        <a href="https://aahar.jharkhand.gov.in/" target="_blank" class="card-link">
+            <div class="card" onmouseenter="playTickSound()"><i class="fa-solid fa-bowl-rice main-icon" style="color: #e91e63;"></i><h3>Ration Card</h3></div>
+        </a>
+        <a href="https://www.incometax.gov.in/iec/foportal/" target="_blank" class="card-link">
+            <div class="card" onmouseenter="playTickSound()"><i class="fa-solid fa-id-card-clip main-icon" style="color: #ff5722;"></i><h3>PAN Card</h3></div>
+        </a>
+        <a href="https://voters.eci.gov.in/" target="_blank" class="card-link">
+            <div class="card" onmouseenter="playTickSound()"><i class="fa-solid fa-user-check main-icon" style="color: #00bcd4;"></i><h3>Voter Card</h3></div>
+        </a>
+        <a href="https://jharnibandhan.gov.in/" target="_blank" class="card-link">
+            <div class="card" onmouseenter="playTickSound()"><i class="fa-solid fa-stamp main-icon" style="color: #c0392b;"></i><h3>e-Stamp</h3></div>
+        </a>
+        <a href="https://jharbhoomi.jharkhand.gov.in/" target="_blank" class="card-link">
+            <div class="card" onmouseenter="playTickSound()"><i class="fa-solid fa-mountain-city main-icon" style="color: #795548;"></i><h3>Land Records</h3></div>
+        </a>
+        <a href="https://jharsewa.jharkhand.gov.in/" target="_blank" class="card-link">
+            <div class="card" onmouseenter="playTickSound()"><i class="fa-solid fa-certificate main-icon" style="color: #9b59b6;"></i><h3>Certificates</h3></div>
+        </a>
+
+        <div class="card large-box" onmouseenter="playTickSound()">
+            <i class="fa-solid fa-file-invoice main-icon" style="color: #e74c3c;"></i>
+            <h3>Bill Services</h3>
+            <div class="mini-icons-row">
+                <a href="https://www.bharatbillpay.com/" target="_blank" class="mini-icon" title="Water"><i class="fa-solid fa-faucet-dotted" style="color: #0052cc;"></i></a>
+                <a href="https://www.jbvnl.co.in/" target="_blank" class="mini-icon" title="Electric"><i class="fa-solid fa-bolt" style="color: #ffcc00;"></i></a>
+                <a href="https://digitalseva.csc.gov.in/services/telecom" target="_blank" class="mini-icon" title="Mobile"><i class="fa-solid fa-mobile-screen-button" style="color: #2ecc71;"></i></a>
+                <a href="https://www.freecharge.in/recharge" target="_blank" class="mini-icon" title="DTH"><i class="fa-solid fa-satellite-dish" style="color: #ff9f43;"></i></a>
+                <a href="https://digitalseva.csc.gov.in/services/gas" target="_blank" class="mini-icon" title="Gas"><i class="fa-solid fa-fire-burner" style="color: #ff4757;"></i></a>
+            </div>
+        </div>
+
+        <div class="card large-box" onmouseenter="playTickSound()">
+            <i class="fa-solid fa-graduation-cap main-icon" style="color: #e67e22;"></i>
+            <h3>Online Exam</h3>
+            <div class="mini-icons-row">
+                <a href="NISM Final/index.html" class="mini-icon" title="NISM Practice"><i class="fa-solid fa-vault" style="color: #00468c;"></i></a>
+                <a href="pages/railway.html" class="mini-icon" title="Railway"><i class="fa-solid fa-train" style="color: #c0392b;"></i></a>
+                <a href="pages/ssc.html" class="mini-icon" title="SSC"><i class="fa-solid fa-building-columns" style="color: #d4af37;"></i></a>
+                <a href="pages/clerk.html" class="mini-icon" title="Clerk"><i class="fa-solid fa-user-pen" style="color: #008080;"></i></a>
+                <a href="School/index.html" class="mini-icon" title="School Exam"><i class="fa-solid fa-book-open-reader" style="color: #27ae60;"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-header">Financial Hub</h2>
+    <div class="financial-hub">
+        <a href="https://www.fundzbazar.com/" target="_blank" class="hub-item">
+            <div onmouseenter="playTickSound()"><i class="fa-solid fa-chart-pie"></i><h4>Mutual Funds</h4></div>
+        </a>
+        <a href="https://digitalseva.csc.gov.in/services/insurance" target="_blank" class="hub-item">
+            <div onmouseenter="playTickSound()"><i class="fa-solid fa-shield-heart"></i><h4>Insurance</h4></div>
+        </a>
+        <a href="Budgting/budgut.html" class="hub-item">
+            <div onmouseenter="playTickSound()"><i class="fa-solid fa-calculator"></i><h4>Budgeting</h4></div>
+        </a>
+        <a href="EMI_Calculator/emi.html" class="hub-item">
+            <div onmouseenter="playTickSound()"><i class="fa-solid fa-percent"></i><h4>EMI Calculator</h4></div>
+        </a>
+        <a href="pages/banking.html" class="hub-item">
+            <div onmouseenter="playTickSound()"><i class="fa-solid fa-building-columns"></i><h4>Banking</h4></div>
+        </a>
+        <a href="pages/tax_itr.html" class="hub-item">
+            <div onmouseenter="playTickSound()"><i class="fa-solid fa-file-invoice-dollar"></i><h4>Tax & ITR</h4></div>
+        </a>
+        <a href="pages/loans.html" class="hub-item">
+            <div onmouseenter="playTickSound()"><i class="fa-solid fa-hand-holding-dollar"></i><h4>Loans</h4></div>
+        </a>
+    </div>
+
+    <h2 class="section-header">Contact Us</h2>
+    <div class="contact-wrapper">
+        <div style="border-radius: 15px; overflow: hidden; height: 350px;">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d116834.0097778564!2d86.35311029241517!3d23.78074958153308!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f6bc9deb0cc109%3A0x629631627680072!2sDhanbad%2C%20Jharkhand!5e0!3m2!1sen!2sin!4v1711900000000!5m2!1sen!2sin" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+        <div class="info-card">
+            <div class="info-row"><i class="fa-solid fa-location-dot"></i> Dhanbad, Jharkhand</div>
+            <div class="info-row"><i class="fa-solid fa-phone"></i> +91 9431979396</div>
+            <div class="info-row"><i class="fa-solid fa-envelope"></i> sumi.csccenter@gmail.com</div>
+            <a href="tel:+919431979396" class="call-btn"><i class="fa-solid fa-phone-volume"></i> CALL NOW</a>
+        </div>
+    </div>
+</div>
+
+<a href="https://wa.me/919431979396" class="whatsapp-float" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+
+<footer><p>© 2026 Sumi CSC Center. All Rights Reserved.</p></footer>
+
+<script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTickSound() {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(850, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+    }
+</script>
+
+</body>
+</html>

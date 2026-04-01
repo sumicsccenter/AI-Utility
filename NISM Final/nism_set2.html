@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NISM Series V-A Set 2 - Sumi CSC Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #f4f6f9;
+            --sidebar-border: #e2e8f0;
+            --btn-blue: #094189;
+            --success-green: #2e7d32;
+            --danger-red: #d32f2f;
+            --text-dark: #334155;
+            --csc-orange: #f37021;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--primary-bg); margin: 0; padding: 15px; color: var(--text-dark); }
+
+        .header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; border-left: 5px solid var(--csc-orange); }
+        .container { display: grid; grid-template-columns: 300px 1fr; gap: 20px; max-width: 1400px; margin: 0 auto; }
+
+        .sidebar { background: white; padding: 20px; border-radius: 8px; border: 1px solid var(--sidebar-border); height: fit-content; position: sticky; top: 20px; }
+        .question-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 15px; }
+        .q-num { height: 35px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500; transition: 0.2s; }
+        .q-num.active { border: 2px solid var(--btn-blue); background: white; font-weight: bold; }
+        .q-num.is-answered { background: #4caf50; color: white; border-color: #4caf50; }
+
+        .question-card { background: white; border-radius: 8px; border: 1px solid var(--sidebar-border); margin-bottom: 20px; min-height: 380px; }
+        .q-header { background: #f8fafc; padding: 10px 20px; border-bottom: 1px solid #f1f5f9; }
+        .q-label { background: white; border: 1px solid var(--btn-blue); padding: 6px 20px; margin-left: -21px; font-weight: bold; border-radius: 0 20px 20px 0; color: var(--btn-blue); }
+        .q-content { padding: 30px; }
+        .q-text { font-size: 18px; font-weight: 500; margin-bottom: 25px; line-height: 1.6; }
+        .option-item { display: flex; align-items: center; padding: 14px 20px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; }
+        .option-item:hover { background: #f0f4ff; }
+        .option-item.selected-opt { border-color: var(--btn-blue); background: #f0f7ff; font-weight: 500; }
+        .option-item input { margin-right: 15px; transform: scale(1.2); cursor: pointer; }
+
+        .controls { background: white; padding: 15px 25px; border-radius: 8px; border: 1px solid var(--sidebar-border); display: flex; justify-content: space-between; position: sticky; bottom: 10px; z-index: 100; }
+        .btn-control { background: var(--btn-blue); color: white; padding: 12px 40px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-control:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        #resultPage { display: none; position: absolute; top: 0; left: 0; width: 100%; min-height: 100%; background: var(--primary-bg); z-index: 2000; padding: 20px; box-sizing: border-box; }
+        .csc-welcome-header { background: linear-gradient(135deg, #094189 0%, #1c1c74 100%); color: white; padding: 30px; border-radius: 12px; text-align: center; margin-bottom: 25px; border-bottom: 5px solid var(--csc-orange); }
+        .csc-contact-info { margin-top: 10px; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        
+        .result-container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .review-item { border-bottom: 1px solid #eee; padding: 20px 0; }
+        .ans-box { padding: 10px 15px; border-radius: 4px; margin-top: 8px; font-size: 14px; font-weight: 500; }
+        .correct-ans { background: #e8f5e9; color: var(--success-green); border: 1px solid #c8e6c9; }
+        .wrong-ans { background: #ffebee; color: var(--danger-red); border: 1px solid #ffcdd2; }
+    </style>
+</head>
+<body>
+
+    <div id="mainExam">
+        <div class="header">
+            <div style="color:var(--btn-blue); font-weight:bold;">NISM Series V-A: Set 2 Practice</div>
+            <div style="font-weight: bold; font-size: 18px; color:var(--btn-blue);">⏱ <span id="timer">02:00:00</span></div>
+        </div>
+
+        <div class="container">
+            <div class="sidebar">
+                <h3 style="margin:0 0 15px 0; font-size: 16px; color:var(--btn-blue);">Questions Palette</h3>
+                <div class="question-grid" id="sidebarGrid"></div>
+            </div>
+
+            <div class="main-content">
+                <div class="question-card">
+                    <div class="q-header"><div class="q-label" id="qLabel">Q 1/40</div></div>
+                    <div class="q-content" id="qContent"></div>
+                </div>
+                <div class="controls">
+                    <button class="btn-control" style="background:white; color:#333; border:1px solid #ccc" onclick="changeQuestion(-1)" id="prevBtn">Previous</button>
+                    <button class="btn-control" id="nextBtn" onclick="changeQuestion(1)">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultPage">
+        <div class="csc-welcome-header">
+            <h1>Welcome to Sumi CSC Center</h1>
+            <div class="csc-contact-info">
+                <i class="fas fa-mobile-alt"></i>
+                <span>Contact: 9431979396</span>
+            </div>
+        </div>
+
+        <div class="result-container">
+            <h2 style="text-align:center;">Test Result - Set 2</h2>
+            <div style="display: flex; justify-content: space-around; background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                <div style="text-align:center;">Score <h1 id="finalScore" style="margin:5px 0; color:var(--btn-blue);">0/40</h1></div>
+                <div style="text-align:center;">Correct <h1 id="finalCorrect" style="margin:5px 0; color:green;">0</h1></div>
+                <div style="text-align:center;">Wrong <h1 id="finalWrong" style="margin:5px 0; color:red;">0</h1></div>
+            </div>
+            <h3 style="color: var(--btn-blue); border-bottom: 2px solid var(--csc-orange);">Review Answers</h3>
+            <div id="reviewList"></div>
+            <button class="btn-control" style="width:100%; margin-top:30px; background:var(--csc-orange);" onclick="location.reload()">Restart Test</button>
+        </div>
+    </div>
+
+    <script>
+        const originalQuestions = [
+            { q: "The fund manager of an Index fund will try to ___________.", a: ["Beat the benchmark by selecting high growth stocks", "Beat the benchmark by Asset Allocation", "Beat the benchmark by using Fundamental and Technical Analysis", "None of the above"], c: 3 },
+            { q: "______________ is a short term Government Security.", a: ["Certificates of Deposit", "Treasury Bills", "Commercial Papers", "All of the above"], c: 1 },
+            { q: "Calculate the Net Assets of a Fund if the market value of portfolio is Rs.1000 crores and the current liabilities are Rs 50 crores?", a: ["Rs 1050 cr", "Rs 1000 cr", "Rs 950 cr", "Rs 50 cr"], c: 2 },
+            { q: "Commodity Sector funds are also a kind of Equity Funds - True or False?", a: ["TRUE", "FALSE"], c: 0 },
+            { q: "STT is not charged on __________.", a: ["ELSS Funds", "Arbitrage Funds", "Gold ETF", "Diversified Equity Fund"], c: 2 },
+            { q: "The Fund Manager of a 'Fund of Fund' has to select the _______.", a: ["Right Stocks", "Sectors", "Funds", "All of the above"], c: 2 },
+            { q: "Where the scheme has been in existence for less than _____ year, past performance shall not be provided or advertised.", a: ["Half", "One", "Two", "Three"], c: 1 },
+            { q: "To meet the needs of regular income, one can use the _____ facility of a Mutual Fund.", a: ["SIP", "STP", "SWP", "FMP"], c: 2 },
+            { q: "Mr and Mrs Gupta wants to make their son a pilot. This is an example of ___________.", a: ["Financial Planning", "Asset Allocation", "Aspiration", "Setting Financial Goals"], c: 2 },
+            { q: "An investor has 1000 units of a scheme which declares a 1:2 bonus. The NAV Ex Bonus becomes Rs 30. How much does the investor have to pay to get the additional units?", a: ["Rs 30,000", "Rs 15,000", "Rs 5,000", "NIL"], c: 3 },
+            { q: "Risk Profile of an investor is affected by __________.", a: ["Nature of job", "Regularity of income", "Psyche of the investor", "All of the above"], c: 3 },
+            { q: "The maximum commission payable to a Mutual Fund distributor for his own investment is ____", a: ["1%", "1.50%", "2.50%", "NIL"], c: 3 },
+            { q: "Asset allocation means investing in _________.", a: ["Financial Assets", "Physical Assets", "Both Financial and Physical Assets", "Either Financial or Physical Asset"], c: 2 },
+            { q: "'Past Performance is not indicative of future performance' – This statement ___________.", a: ["Should be a standard risk factor for all schemes", "Should be present in all performance advertisements", "Only for specific schemes", "Both 1 and 2"], c: 3 },
+            { q: "____________ system helps investors book profit in rising markets and increase holdings in a falling market.", a: ["Strategic Asset Allocation", "Fixed Asset Allocation", "Flexible Asset Allocation", "Tactical Asset Allocation"], c: 1 },
+            { q: "The benchmark for a Gilt fund investing in Government Securities with maturities ranging from 3 to 7 years is ___________.", a: ["Si-Bex", "Mi-Bex", "Li-Bex", "None of the above"], c: 1 },
+            { q: "____________ are largely close-ended, but become open ended at pre-specified intervals.", a: ["ELSS Funds", "Sectoral Funds", "Interval Funds", "Close Ended Funds"], c: 2 },
+            { q: "While calculating profits, all the expenses that relate to a period need to be considered irrespective of payment. This principle is called:", a: ["Accrual system", "Legal entity system", "Double entry system", "None of the above"], c: 0 },
+            { q: "The systematic approaches offered by mutual funds to promote long term investment discipline are ___________.", a: ["SIP, SWP", "SIP, STP", "SIP, STP, SWP", "None of the above"], c: 2 },
+            { q: "Process whereby physical investments are converted into digital record is called:", a: ["Re-materialization", "Dematerialization", "KYC", "None of the above"], c: 1 },
+            { q: "Legally SAI is part of the SID – True or False?", a: ["TRUE", "FALSE"], c: 0 },
+            { q: "The principle of caveat emptor applies to mutual fund investments – True or False?", a: ["TRUE", "FALSE"], c: 0 },
+            { q: "Dividend warrants must be sent within 30 days of dividend declaration – True or False?", a: ["TRUE", "FALSE"], c: 0 },
+            { q: "In the top-down approach, sector allocation precedes stock selection – True or False?", a: ["TRUE", "FALSE"], c: 0 },
+            { q: "Investment objective is closely linked to ________.", a: ["Plan", "Scheme", "Option", "Maturity"], c: 1 },
+            { q: "The Mutual Fund application form is attached to the _______.", a: ["KIM", "SAI", "SID", "AMC Memorandum"], c: 0 },
+            { q: "____________ style is an approach of picking stocks valued lower based on fundamentals.", a: ["Dividend Yield", "Value Investing", "Growth Investing", "Top Down Approach"], c: 1 },
+            { q: "Which of the following is a truly international asset class?", a: ["Gold", "Equity Share", "Real Estate", "Debt"], c: 0 },
+            { q: "____________ have to make additional disclosures related to credit evaluation policy.", a: ["ELSS Funds", "Debt Funds", "Sectoral Funds", "Equity Funds"], c: 1 },
+            { q: "Sector funds invest in various economic sectors – True or False?", a: ["FALSE", "TRUE"], c: 0 },
+            { q: "Investors need NOC from distributor to change distributor – True or False?", a: ["TRUE", "FALSE"], c: 1 },
+            { q: "Mutual funds in India are governed by SEBI (Mutual Fund) Regulations 1996 – True or False?", a: ["TRUE", "FALSE"], c: 0 },
+            { q: "Cut-off timing guidelines are not applicable for _____.", a: ["International Funds", "NFO", "Both", "None"], c: 2 },
+            { q: "Liquid schemes invest only in debt securities up to 60 days maturity – True or False?", a: ["TRUE", "FALSE"], c: 0 },
+            { q: "NFO for ELSS schemes can remain open for ____ days.", a: ["10", "15", "20", "30"], c: 3 },
+            { q: "Future value formula:", a: ["A = P / (1+i)^n", "A = P × (1+i)^n", "P = A^n × (1+i)", "P = A^n × (1+i)^n"], c: 1 },
+            { q: "Fundamental analysis studies price-volume charts – True or False?", a: ["TRUE", "FALSE"], c: 1 },
+            { q: "Beneficiaries of a mutual fund trust are ________.", a: ["Trustees", "Investors", "Employees", "CMD of AMC"], c: 1 },
+            { q: "Money market scheme performance can be advertised by simple annualisation – True or False?", a: ["TRUE", "FALSE"], c: 0 },
+            { q: "Arbitrage funds have basis risk – True or False?", a: ["TRUE", "FALSE"], c: 0 }
+        ];
+
+        // Shuffle questions
+        let questions = [...originalQuestions].sort(() => Math.random() - 0.5);
+
+        let currentIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        function init() {
+            const grid = document.getElementById('sidebarGrid');
+            grid.innerHTML = '';
+            questions.forEach((_, i) => {
+                const btn = document.createElement('div');
+                btn.className = 'q-num';
+                btn.id = `nav-${i}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => { currentIndex = i; updateUI(); };
+                grid.appendChild(btn);
+            });
+            updateUI();
+        }
+
+        function updateUI() {
+            const data = questions[currentIndex];
+            document.getElementById('qLabel').innerText = `Q ${currentIndex + 1}/${questions.length}`;
+            let html = `<div class="q-text">${data.q}</div>`;
+            data.a.forEach((opt, i) => {
+                html += `<label class="option-item ${userAnswers[currentIndex] === i ? 'selected-opt' : ''}">
+                    <input type="radio" name="opt" ${userAnswers[currentIndex] === i ? 'checked' : ''} onchange="userAnswers[${currentIndex}]=${i}; updateUI();"> 
+                    ${String.fromCharCode(65+i)}. ${opt}</label>`;
+            });
+            document.getElementById('qContent').innerHTML = html;
+            document.querySelectorAll('.q-num').forEach((el, i) => {
+                el.classList.toggle('active', i === currentIndex);
+                el.classList.toggle('is-answered', userAnswers[i] !== null);
+            });
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').innerText = currentIndex === questions.length - 1 ? 'Finish' : 'Next';
+        }
+
+        window.changeQuestion = (dir) => {
+            if (currentIndex + dir >= 0 && currentIndex + dir < questions.length) {
+                currentIndex += dir;
+                updateUI();
+            } else if (currentIndex === questions.length - 1 && dir === 1) {
+                calculateResult();
+            }
+        };
+
+        function calculateResult() {
+            let correct = 0, wrong = 0;
+            let reviewHTML = '';
+            questions.forEach((q, i) => {
+                const uAns = userAnswers[i];
+                const isCorrect = uAns === q.c;
+                if(uAns !== null) isCorrect ? correct++ : wrong++;
+                reviewHTML += `<div class="review-item">
+                    <p style="font-size:16px;"><b>Q${i+1}: ${q.q}</b></p>
+                    <div class="ans-box correct-ans"><i class="fas fa-check-circle"></i> Sahi Jawab: ${String.fromCharCode(65+q.c)}. ${q.a[q.c]}</div>
+                    ${uAns !== null && !isCorrect ? `<div class="ans-box wrong-ans"><i class="fas fa-times-circle"></i> Aapka Jawab: ${String.fromCharCode(65+uAns)}. ${q.a[uAns]}</div>` : ''}
+                    ${uAns === null ? `<div class="ans-box" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;"><i class="fas fa-exclamation-circle"></i> Aapne attempt nahi kiya</div>` : ''}
+                </div>`;
+            });
+            document.getElementById('finalScore').innerText = `${correct}/${questions.length}`;
+            document.getElementById('finalCorrect').innerText = correct;
+            document.getElementById('finalWrong').innerText = wrong;
+            document.getElementById('reviewList').innerHTML = reviewHTML;
+            document.getElementById('mainExam').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        // Timer Function - 2 Hours
+        let timeLeft = 7200; 
+        setInterval(() => {
+            if (timeLeft <= 0) return;
+            timeLeft--;
+            let h = Math.floor(timeLeft / 3600);
+            let m = Math.floor((timeLeft % 3600) / 60);
+            let s = timeLeft % 60;
+            document.getElementById('timer').innerText = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }, 1000);
+
+        init();
+    </script>
+</body>
+</html>

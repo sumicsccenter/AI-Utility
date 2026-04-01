@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 4 Computer Test - Sumi CSC Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        :root {
+            --primary-bg: #f4f6f9;
+            --sidebar-border: #e2e8f0;
+            --btn-blue: #1c1c74;
+            --success-green: #2e7d32;
+            --danger-red: #d32f2f;
+            --text-dark: #334155;
+            --csc-orange: #f37021;
+            --csc-blue: #094189;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--primary-bg); margin: 0; padding: 15px; color: var(--text-dark); }
+
+        /* Login Screen */
+        #loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 3000; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .login-box { padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 5px solid var(--csc-orange); width: 400px; }
+        .login-box input { width: 100%; padding: 12px; margin: 20px 0; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; box-sizing: border-box;}
+
+        /* Layout */
+        .header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; border-left: 5px solid var(--csc-orange); }
+        .container { display: grid; grid-template-columns: 300px 1fr; gap: 20px; max-width: 1400px; margin: 0 auto; }
+
+        .sidebar { background: white; padding: 20px; border-radius: 8px; border: 1px solid var(--sidebar-border); height: fit-content; position: sticky; top: 20px; }
+        .question-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 15px; }
+        .q-num { height: 35px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500; transition: 0.2s; }
+        .q-num.active { border: 2px solid var(--csc-blue); background: white; font-weight: bold; }
+        .q-num.is-answered { background: #4caf50; color: white; border-color: #4caf50; }
+
+        .question-card { background: white; border-radius: 8px; border: 1px solid var(--sidebar-border); margin-bottom: 20px; min-height: 350px; }
+        .q-header { background: #f8fafc; padding: 10px 20px; border-bottom: 1px solid #f1f5f9; }
+        .q-label { background: white; border: 1px solid var(--csc-blue); padding: 6px 20px; margin-left: -21px; font-weight: bold; border-radius: 0 20px 20px 0; color: var(--csc-blue); }
+        .q-content { padding: 30px; }
+        .q-text { font-size: 18px; font-weight: 500; margin-bottom: 25px; line-height: 1.6; }
+        .option-item { display: flex; align-items: center; padding: 14px 20px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; }
+        .option-item:hover { background: #f0f4ff; }
+        .option-item.selected-opt { border-color: var(--btn-blue); background: #f0f7ff; font-weight: 500; }
+        .option-item input { margin-right: 15px; transform: scale(1.2); cursor: pointer; }
+
+        .controls { background: white; padding: 15px 25px; border-radius: 8px; border: 1px solid var(--sidebar-border); display: flex; justify-content: space-between; position: sticky; bottom: 10px; z-index: 100; }
+        .btn-control { background: var(--btn-blue); color: white; padding: 12px 40px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-control:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        #resultPage { display: none; position: absolute; top: 0; left: 0; width: 100%; min-height: 100%; background: var(--primary-bg); z-index: 2000; padding: 20px; box-sizing: border-box; }
+        
+        .csc-welcome-header { background: linear-gradient(135deg, var(--csc-blue) 0%, #1c1c74 100%); color: white; padding: 30px; border-radius: 12px; text-align: center; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); border-bottom: 5px solid var(--csc-orange); }
+        .result-container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .review-item { border-bottom: 1px solid #eee; padding: 20px 0; }
+        .ans-box { padding: 10px 15px; border-radius: 4px; margin-top: 8px; font-size: 14px; font-weight: 500; }
+        .correct-ans { background: #e8f5e9; color: var(--success-green); border: 1px solid #c8e6c9; }
+        .wrong-ans { background: #ffebee; color: var(--danger-red); border: 1px solid #ffcdd2; }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="login-box">
+            <h2 style="color:var(--csc-blue)">Sumi CSC Center</h2>
+            <p>Please enter your details to start the exam</p>
+            <input type="text" id="studentNameInput" placeholder="Enter Full Name of Student" required>
+            <button class="btn-control" style="width:100%; background:var(--csc-orange)" onclick="startExam()">Start Exam Now</button>
+        </div>
+    </div>
+
+    <div id="mainExam" style="display:none;">
+        <div class="header">
+            <div id="displayStudentName" style="color:var(--csc-blue); font-weight:bold;">Student: </div>
+            <div style="font-weight: bold; font-size: 18px; color:var(--btn-blue);">⏱ <span id="timer">01:00:00</span></div>
+        </div>
+
+        <div class="container">
+            <div class="sidebar">
+                <h3 style="margin:0 0 15px 0; font-size: 16px; color:var(--csc-blue);">Questions Palette</h3>
+                <div class="question-grid" id="sidebarGrid"></div>
+            </div>
+
+            <div class="main-content">
+                <div class="question-card">
+                    <div class="q-header"><div class="q-label" id="qLabel">Q 1/50</div></div>
+                    <div class="q-content" id="qContent"></div>
+                </div>
+                <div class="controls">
+                    <button class="btn-control" style="background:white; color:#333; border:1px solid #ccc" onclick="changeQuestion(-1)" id="prevBtn">Previous</button>
+                    <button class="btn-control" id="nextBtn" onclick="changeQuestion(1)">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultPage">
+        <div class="csc-welcome-header">
+            <h1 id="congratsMessage">Congratulations!</h1>
+            <div style="font-size: 18px; margin-top:10px;">Your Exam Performance Report</div>
+        </div>
+
+        <div class="result-container">
+            <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-around; background: #f8fafc; padding: 25px; border-radius: 8px; margin-bottom: 30px;">
+                <div style="text-align:center;">Score <h1 id="finalScore" style="margin:5px 0; color:var(--btn-blue);">0/50</h1></div>
+                <div style="text-align:center;">Percentage <h1 id="finalPercent" style="margin:5px 0; color:var(--csc-orange);">0%</h1></div>
+                <div id="piechart" style="width: 300px; height: 200px;"></div>
+            </div>
+
+            <h3 style="color: var(--csc-blue); border-bottom: 2px solid var(--csc-orange); padding-bottom: 10px;">Review Answers</h3>
+            <div id="reviewList"></div>
+            <button class="btn-control" style="width:100%; margin-top:30px; background:var(--csc-orange);" onclick="location.reload()">Restart Test</button>
+        </div>
+    </div>
+
+    <script>
+        // Load Google Charts
+        google.charts.load('current', {'packages':['corechart']});
+
+        let rawQuestions = [
+            {q:"Who is known as the 'Father of the Nation' in India?",a:["Jawaharlal Nehru","Mahatma Gandhi","Subhash Chandra Bose","Sardar Patel"],c:1},
+{q:"Which is the largest state in India by area?",a:["Uttar Pradesh","Maharashtra","Rajasthan","Madhya Pradesh"],c:2},
+{q:"The 'Pink City' of India is:",a:["Udaipur","Jaipur","Jodhpur","Ahmedabad"],c:1},
+{q:"Who was the first woman Prime Minister of India?",a:["Pratibha Patil","Indira Gandhi","Sarojini Naidu","Kiran Bedi"],c:1},
+{q:"Which river is known as the 'Ganga of the South'?",a:["Yamuna","Godavari","Kaveri","Krishna"],c:2},
+{q:"The National Song of India (Vande Mataram) was written by:",a:["Rabindranath Tagore","Bankim Chandra Chatterjee","Kalidas","Premchand"],c:1},
+{q:"In which state is the 'Taj Mahal' located?",a:["Delhi","Punjab","Uttar Pradesh","Bihar"],c:2},
+{q:"Which Indian festival is known as the 'Festival of Light'?",a:["Holi","Diwali","Eid","Onam"],c:1},
+{q:"Who was the first President of India?",a:["Dr. S. Radhakrishnan","Dr. Rajendra Prasad","V.V. Giri","Zakir Hussain"],c:1},
+{q:"The highest mountain peak in India is:",a:["Mount Everest","Kanchenjunga","Nanda Devi","K2"],c:1},
+{q:"Which is the largest ocean in the world?",a:["Atlantic Ocean","Indian Ocean","Pacific Ocean","Arctic Ocean"],c:2},
+{q:"The smallest continent in the world is:",a:["Asia","Australia","Europe","Africa"],c:1},
+{q:"Which country is known as the 'Land of the Rising Sun'?",a:["China","Japan","Thailand","Norway"],c:1},
+{q:"Which is the longest river in the world?",a:["Amazon","Nile","Mississippi","Yangtze"],c:1},
+{q:"The 'White House' is the official residence of the President of:",a:["India","UK","USA","France"],c:2},
+{q:"Which planet is known as the 'Blue Planet'?",a:["Mars","Earth","Venus","Neptune"],c:1},
+{q:"The largest desert in the world is:",a:["Thar","Gobi","Sahara","Atacama"],c:2},
+{q:"Mount Everest is located in which country?",a:["India","Nepal","China","Bhutan"],c:1},
+{q:"Which is the tallest animal on Earth?",a:["Elephant","Giraffe","Blue Whale","Ostrich"],c:1},
+{q:"Which bird is known for its intelligence and ability to mimic human speech?",a:["Eagle","Parrot","Sparrow","Peacock"],c:1},
+{q:"Who invented the light bulb?",a:["Alexander Graham Bell","Thomas Edison","Isaac Newton","Albert Einstein"],c:1},
+{q:"Which gas do humans breathe in to survive?",a:["Nitrogen","Carbon dioxide","Oxygen","Helium"],c:2},
+{q:"How many players are there in a Cricket team?",a:["9","10","11","12"],c:2},
+{q:"'Olympic Games' are held every ____ years.",a:["2","3","4","5"],c:2},
+{q:"Who is known as the 'Master Blaster' in Cricket?",a:["Virat Kohli","MS Dhoni","Sachin Tendulkar","Rohit Sharma"],c:2},
+{q:"Which organ in our body purifies blood?",a:["Heart","Kidney","Lungs","Stomach"],c:1},
+{q:"What is the full form of 'WWW' in the internet?",a:["World Wide Web","Whole World Web","World Web Wide","Wide World Web"],c:0},
+{q:"Which is the fastest land animal?",a:["Lion","Tiger","Cheetah","Leopard"],c:2},
+{q:"The study of stars and planets is called:",a:["Biology","Astronomy","Geology","Botany"],c:1},
+{q:"ISRO is the space agency of which country?",a:["USA","Russia","India","China"],c:2},
+{q:"Which is the largest bone in the human body?",a:["Skull","Femur","Rib","Spine"],c:1},
+{q:"Who wrote the famous book 'Discovery of India'?",a:["Mahatma Gandhi","Jawaharlal Nehru","B.R. Ambedkar","Rabindranath Tagore"],c:1},
+{q:"The National Animal of India is:",a:["Lion","Elephant","Tiger","Leopard"],c:2},
+{q:"How many colors are there in a Rainbow?",a:["5","6","7","8"],c:2},
+{q:"Which sense organ helps us to taste food?",a:["Nose","Tongue","Skin","Eyes"],c:1},
+{q:"Which city is known as the 'Silicon Valley of India'?",a:["Mumbai","Hyderabad","Bengaluru","Chennai"],c:2},
+{q:"The largest bird in the world is:",a:["Emu","Penguin","Ostrich","Albatross"],c:2},
+{q:"Who was the first man to step on the Moon?",a:["Yuri Gagarin","Neil Armstrong","Buzz Aldrin","Rakesh Sharma"],c:1},
+{q:"Which day is celebrated as 'Teachers' Day' in India?",a:["15th August","5th September","2nd October","14th November"],c:1},
+{q:"The Gateway of India is located in:",a:["New Delhi","Mumbai","Kolkata","Chennai"],c:1},
+{q:"Which animal is known as the 'Ship of the Desert'?",a:["Horse","Donkey","Camel","Yak"],c:2},
+{q:"The currency of Japan is:",a:["Dollar","Yen","Euro","Taka"],c:1},
+{q:"Which part of the computer is called its 'Brain'?",a:["Keyboard","Monitor","CPU","Mouse"],c:2},
+{q:"What is the capital of France?",a:["Berlin","Paris","Rome","London"],c:1},
+{q:"Which planet has a prominent ring around it?",a:["Mars","Jupiter","Saturn","Uranus"],c:2},
+{q:"How many states are there in India?",a:["27","28","29","30"],c:1},
+{q:"Who is the current Prime Minister of India (as of 2024-2025)?",a:["Amit Shah","Rahul Gandhi","Narendra Modi","Nitin Gadkari"],c:2},
+{q:"Which is the smallest bird in the world?",a:["Hummingbird","Sparrow","Robin","Swift"],c:0},
+{q:"'Dandiya' is a popular folk dance of which state?",a:["Punjab","Rajasthan","Gujarat","Kerala"],c:2},
+{q:"How many seconds are there in one hour?",a:["60","600","3600","1200"],c:2}
+        ];
+
+        let questions = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+        let studentName = "";
+
+        // Function to shuffle questions randomly
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startExam() {
+            const nameInput = document.getElementById('studentNameInput').value;
+            if (nameInput.trim() === "") {
+                alert("Please enter student name to proceed.");
+                return;
+            }
+            studentName = nameInput;
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainExam').style.display = 'block';
+            document.getElementById('displayStudentName').innerText = "Student: " + studentName;
+            
+            // Randomize questions
+            questions = shuffleArray([...rawQuestions]);
+            userAnswers = new Array(questions.length).fill(null);
+            
+            initGrid();
+            updateUI();
+            startTimer();
+        }
+
+        function initGrid() {
+            const grid = document.getElementById('sidebarGrid');
+            grid.innerHTML = "";
+            questions.forEach((_, i) => {
+                const btn = document.createElement('div');
+                btn.className = 'q-num';
+                btn.id = `nav-${i}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => { currentIndex = i; updateUI(); };
+                grid.appendChild(btn);
+            });
+        }
+
+        function updateUI() {
+            const data = questions[currentIndex];
+            document.getElementById('qLabel').innerText = `Q ${currentIndex + 1}/${questions.length}`;
+            let html = `<div class="q-text">${data.q}</div>`;
+            data.a.forEach((opt, i) => {
+                html += `<label class="option-item ${userAnswers[currentIndex] === i ? 'selected-opt' : ''}">
+                    <input type="radio" name="opt" ${userAnswers[currentIndex] === i ? 'checked' : ''} onchange="userAnswers[${currentIndex}]=${i}; updateUI();"> 
+                    ${String.fromCharCode(65+i)}. ${opt}</label>`;
+            });
+            document.getElementById('qContent').innerHTML = html;
+            document.querySelectorAll('.q-num').forEach((el, i) => {
+                el.classList.toggle('active', i === currentIndex);
+                el.classList.toggle('is-answered', userAnswers[i] !== null);
+            });
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').innerText = currentIndex === questions.length - 1 ? 'Finish' : 'Next';
+        }
+
+        window.changeQuestion = (dir) => {
+            if (currentIndex + dir >= 0 && currentIndex + dir < questions.length) {
+                currentIndex += dir;
+                updateUI();
+            } else if (currentIndex === questions.length - 1 && dir === 1) {
+                calculateResult();
+            }
+        };
+
+        function calculateResult() {
+            let correct = 0, wrong = 0, unattempted = 0;
+            let reviewHTML = '';
+            
+            questions.forEach((q, i) => {
+                const uAns = userAnswers[i];
+                const isCorrect = uAns === q.c;
+                if(uAns === null) unattempted++;
+                else isCorrect ? correct++ : wrong++;
+                
+                reviewHTML += `<div class="review-item">
+                    <p style="font-size:16px;"><b>Q${i+1}: ${q.q}</b></p>
+                    <div class="ans-box correct-ans"><i class="fas fa-check-circle"></i> Sahi Jawab: ${String.fromCharCode(65+q.c)}. ${q.a[q.c]}</div>
+                    ${uAns !== null && !isCorrect ? `<div class="ans-box wrong-ans"><i class="fas fa-times-circle"></i> Aapka Jawab: ${String.fromCharCode(65+uAns)}. ${q.a[uAns]}</div>` : ''}
+                </div>`;
+            });
+
+            const percent = ((correct / questions.length) * 100).toFixed(2);
+            document.getElementById('finalScore').innerText = `${correct}/${questions.length}`;
+            document.getElementById('finalPercent').innerText = percent + "%";
+            document.getElementById('congratsMessage').innerText = `Congratulations, ${studentName}!`;
+            document.getElementById('reviewList').innerHTML = reviewHTML;
+            document.getElementById('mainExam').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+            
+            drawChart(correct, wrong, unattempted);
+            window.scrollTo(0,0);
+        }
+
+        function drawChart(c, w, u) {
+            const data = google.visualization.arrayToDataTable([
+                ['Type', 'Count'],
+                ['Correct', c],
+                ['Wrong', w],
+                ['Unattempted', u]
+            ]);
+            const options = {
+                colors: ['#2e7d32', '#d32f2f', '#cbd5e1'],
+                pieHole: 0.4,
+                chartArea: {width: '100%', height: '80%'},
+                legend: {position: 'bottom'}
+            };
+            const chart = new google.visualization.PieChart(document.getElementById('piechart'));
+            chart.draw(data, options);
+        }
+
+        let timeLeft = 3600; 
+        function startTimer() {
+            setInterval(() => {
+                if (timeLeft <= 0) { calculateResult(); return; }
+                timeLeft--;
+                let h = Math.floor(timeLeft / 3600);
+                let m = Math.floor((timeLeft % 3600) / 60);
+                let s = timeLeft % 60;
+                document.getElementById('timer').innerText = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

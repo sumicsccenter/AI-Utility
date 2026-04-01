@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 4 Computer Test - Sumi CSC Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        :root {
+            --primary-bg: #f4f6f9;
+            --sidebar-border: #e2e8f0;
+            --btn-blue: #1c1c74;
+            --success-green: #2e7d32;
+            --danger-red: #d32f2f;
+            --text-dark: #334155;
+            --csc-orange: #f37021;
+            --csc-blue: #094189;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--primary-bg); margin: 0; padding: 15px; color: var(--text-dark); }
+
+        /* Login Screen */
+        #loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 3000; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .login-box { padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 5px solid var(--csc-orange); width: 400px; }
+        .login-box input { width: 100%; padding: 12px; margin: 20px 0; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; box-sizing: border-box;}
+
+        /* Layout */
+        .header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; border-left: 5px solid var(--csc-orange); }
+        .container { display: grid; grid-template-columns: 300px 1fr; gap: 20px; max-width: 1400px; margin: 0 auto; }
+
+        .sidebar { background: white; padding: 20px; border-radius: 8px; border: 1px solid var(--sidebar-border); height: fit-content; position: sticky; top: 20px; }
+        .question-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 15px; }
+        .q-num { height: 35px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500; transition: 0.2s; }
+        .q-num.active { border: 2px solid var(--csc-blue); background: white; font-weight: bold; }
+        .q-num.is-answered { background: #4caf50; color: white; border-color: #4caf50; }
+
+        .question-card { background: white; border-radius: 8px; border: 1px solid var(--sidebar-border); margin-bottom: 20px; min-height: 350px; }
+        .q-header { background: #f8fafc; padding: 10px 20px; border-bottom: 1px solid #f1f5f9; }
+        .q-label { background: white; border: 1px solid var(--csc-blue); padding: 6px 20px; margin-left: -21px; font-weight: bold; border-radius: 0 20px 20px 0; color: var(--csc-blue); }
+        .q-content { padding: 30px; }
+        .q-text { font-size: 18px; font-weight: 500; margin-bottom: 25px; line-height: 1.6; }
+        .option-item { display: flex; align-items: center; padding: 14px 20px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; }
+        .option-item:hover { background: #f0f4ff; }
+        .option-item.selected-opt { border-color: var(--btn-blue); background: #f0f7ff; font-weight: 500; }
+        .option-item input { margin-right: 15px; transform: scale(1.2); cursor: pointer; }
+
+        .controls { background: white; padding: 15px 25px; border-radius: 8px; border: 1px solid var(--sidebar-border); display: flex; justify-content: space-between; position: sticky; bottom: 10px; z-index: 100; }
+        .btn-control { background: var(--btn-blue); color: white; padding: 12px 40px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-control:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        #resultPage { display: none; position: absolute; top: 0; left: 0; width: 100%; min-height: 100%; background: var(--primary-bg); z-index: 2000; padding: 20px; box-sizing: border-box; }
+        
+        .csc-welcome-header { background: linear-gradient(135deg, var(--csc-blue) 0%, #1c1c74 100%); color: white; padding: 30px; border-radius: 12px; text-align: center; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); border-bottom: 5px solid var(--csc-orange); }
+        .result-container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .review-item { border-bottom: 1px solid #eee; padding: 20px 0; }
+        .ans-box { padding: 10px 15px; border-radius: 4px; margin-top: 8px; font-size: 14px; font-weight: 500; }
+        .correct-ans { background: #e8f5e9; color: var(--success-green); border: 1px solid #c8e6c9; }
+        .wrong-ans { background: #ffebee; color: var(--danger-red); border: 1px solid #ffcdd2; }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="login-box">
+            <h2 style="color:var(--csc-blue)">Sumi CSC Center</h2>
+            <p>Please enter your details to start the exam</p>
+            <input type="text" id="studentNameInput" placeholder="Enter Full Name of Student" required>
+            <button class="btn-control" style="width:100%; background:var(--csc-orange)" onclick="startExam()">Start Exam Now</button>
+        </div>
+    </div>
+
+    <div id="mainExam" style="display:none;">
+        <div class="header">
+            <div id="displayStudentName" style="color:var(--csc-blue); font-weight:bold;">Student: </div>
+            <div style="font-weight: bold; font-size: 18px; color:var(--btn-blue);">⏱ <span id="timer">01:00:00</span></div>
+        </div>
+
+        <div class="container">
+            <div class="sidebar">
+                <h3 style="margin:0 0 15px 0; font-size: 16px; color:var(--csc-blue);">Questions Palette</h3>
+                <div class="question-grid" id="sidebarGrid"></div>
+            </div>
+
+            <div class="main-content">
+                <div class="question-card">
+                    <div class="q-header"><div class="q-label" id="qLabel">Q 1/50</div></div>
+                    <div class="q-content" id="qContent"></div>
+                </div>
+                <div class="controls">
+                    <button class="btn-control" style="background:white; color:#333; border:1px solid #ccc" onclick="changeQuestion(-1)" id="prevBtn">Previous</button>
+                    <button class="btn-control" id="nextBtn" onclick="changeQuestion(1)">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultPage">
+        <div class="csc-welcome-header">
+            <h1 id="congratsMessage">Congratulations!</h1>
+            <div style="font-size: 18px; margin-top:10px;">Your Exam Performance Report</div>
+        </div>
+
+        <div class="result-container">
+            <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-around; background: #f8fafc; padding: 25px; border-radius: 8px; margin-bottom: 30px;">
+                <div style="text-align:center;">Score <h1 id="finalScore" style="margin:5px 0; color:var(--btn-blue);">0/50</h1></div>
+                <div style="text-align:center;">Percentage <h1 id="finalPercent" style="margin:5px 0; color:var(--csc-orange);">0%</h1></div>
+                <div id="piechart" style="width: 300px; height: 200px;"></div>
+            </div>
+
+            <h3 style="color: var(--csc-blue); border-bottom: 2px solid var(--csc-orange); padding-bottom: 10px;">Review Answers</h3>
+            <div id="reviewList"></div>
+            <button class="btn-control" style="width:100%; margin-top:30px; background:var(--csc-orange);" onclick="location.reload()">Restart Test</button>
+        </div>
+    </div>
+
+    <script>
+        // Load Google Charts
+        google.charts.load('current', {'packages':['corechart']});
+
+        let rawQuestions = [
+            { q: "Which part of the computer is known as its 'Brain'?", a: ["Monitor", "CPU", "Keyboard", "Mouse"], c: 1 },
+            { q: "Which of the following is an Input Device?", a: ["Printer", "Speaker", "Keyboard", "Monitor"], c: 2 },
+            { q: "What is the other name for a Monitor?", a: ["VDU", "UPS", "CPU", "Hard Disk"], c: 0 },
+            { q: "What is the smallest unit of computer memory?", a: ["Byte", "Bit", "MB", "GB"], c: 1 },
+            { q: "Who is known as the 'Father of Computers'?", a: ["Bill Gates", "Charles Babbage", "Steve Jobs", "Isaac Newton"], c: 1 },
+            { q: "What does RAM stand for?", a: ["Read Access Memory", "Random Access Memory", "Run Access Memory", "Real Access Memory"], c: 1 },
+            { q: "Which of these is an example of Software?", a: ["Mouse", "MS Paint", "Keyboard", "Monitor"], c: 1 },
+            { q: "How many Function keys (F1-F12) are there on a keyboard?", a: ["10", "12", "15", "20"], c: 1 },
+            { q: "Where do deleted files go in a computer?", a: ["My Documents", "Recycle Bin", "Desktop", "Control Panel"], c: 1 },
+            { q: "What is the full form of WWW?", a: ["World Wide Web", "World Wide Word", "World Whole Web", "Web Wide World"], c: 0 },
+            { q: "Which shortcut key is used to refresh the computer?", a: ["F2", "F5", "F7", "F10"], c: 1 },
+            { q: "Which of the following is an Output Device?", a: ["Scanner", "Microphone", "Printer", "Joystick"], c: 2 },
+            { q: "One Byte is equal to how many Bits?", a: ["4 bits", "8 bits", "16 bits", "32 bits"], c: 1 },
+            { q: "Which part of the CPU performs mathematical calculations?", a: ["MU", "CU", "ALU", "UPS"], c: 2 },
+            { q: "What is the shortcut key to 'Copy' text?", a: ["Ctrl + V", "Ctrl + X", "Ctrl + C", "Ctrl + Z"], c: 2 },
+            { q: "What is the shortcut key to 'Paste' text?", a: ["Ctrl + P", "Ctrl + V", "Ctrl + S", "Ctrl + A"], c: 1 },
+            { q: "Which shortcut key is used to 'Save' a file?", a: ["Ctrl + S", "Ctrl + O", "Ctrl + N", "Ctrl + P"], c: 0 },
+            { q: "Which is the longest key on the keyboard?", a: ["Enter key", "Shift key", "Spacebar", "Backspace"], c: 2 },
+            { q: "Binary digits consist of which numbers?", a: ["1 and 2", "0 and 1", "9 and 0", "0 and 2"], c: 1 },
+            { q: "What is the full form of ROM?", a: ["Read Only Memory", "Real Only Memory", "Random Only Memory", "Run Only Memory"], c: 0 },
+            { q: "A laptop is which type of computer?", a: ["Supercomputer", "Mainframe computer", "Portable computer", "Desktop computer"], c: 2 },
+            { q: "Windows 10 is an example of:", a: ["Hardware", "Operating System", "Malware", "Storage device"], c: 1 },
+            { q: "What is the function of the wheel on a mouse?", a: ["Clicking", "Scrolling", "Typing", "Shutdown"], c: 1 },
+            { q: "A folder inside another folder is called a:", a: ["Main folder", "Sub-folder", "File", "Document"], c: 1 },
+            { q: "The background image of the Desktop is called:", a: ["Wallpaper", "Icon", "Taskbar", "Menu"], c: 0 },
+            { q: "The horizontal bar at the bottom of the Desktop is the:", a: ["Title bar", "Status bar", "Taskbar", "Scroll bar"], c: 2 },
+            { q: "What does CD stand for?", a: ["Computer Disc", "Compact Disc", "Common Disc", "Control Disc"], c: 1 },
+            { q: "Which device keeps the computer running after a power cut?", a: ["CPU", "UPS", "RAM", "ROM"], c: 1 },
+            { q: "Which of these is a Storage Device?", a: ["Mouse", "Pen Drive", "Keyboard", "Monitor"], c: 1 },
+            { q: "What is the shortcut key for 'Undo'?", a: ["Ctrl + Y", "Ctrl + Z", "Ctrl + U", "Ctrl + X"], c: 1 },
+            { q: "Which tool in MS Paint is used for free-hand drawing?", a: ["Fill tool", "Pencil tool", "Text tool", "Eraser tool"], c: 1 },
+            { q: "Which is the fastest type of computer?", a: ["Microcomputer", "Supercomputer", "Laptop", "Tablet"], c: 1 },
+            { q: "Small pictures present on the Desktop are called:", a: ["Folders", "Icons", "Files", "Windows"], c: 1 },
+            { q: "A Scanner is what type of device?", a: ["Output", "Input", "Storage", "Processing"], c: 1 },
+            { q: "Which device is used to get a 'Hard Copy' of a document?", a: ["Monitor", "Printer", "Keyboard", "Speaker"], c: 1 },
+            { q: "Where do we see the 'Soft Copy' of our work?", a: ["Printer", "Monitor", "Scanner", "Speaker"], c: 1 },
+            { q: "ALU stands for:", a: ["Arithmetic Logic Unit", "All Logic Unit", "Array Logic Unit", "Apple Logic Unit"], c: 0 },
+            { q: "Google is a famous:", a: ["Software", "Search Engine", "Hardware", "Virus"], c: 1 },
+            { q: "1 Kilobyte (KB) is equal to:", a: ["1000 Bytes", "1024 Bytes", "512 Bytes", "2048 Bytes"], c: 1 },
+            { q: "What is the full form of E-mail?", a: ["Easy Mail", "Electronic Mail", "Electric Mail", "Engine Mail"], c: 1 },
+            { q: "Which software is used to create 'Slides'?", a: ["MS Excel", "MS PowerPoint", "Notepad", "MS Paint"], c: 1 },
+            { q: "Which of these is a Web Browser?", a: ["Google Chrome", "MS Word", "Notepad", "Paint"], c: 0 },
+            { q: "What is the correct way to turn off a computer?", a: ["Pull the wire", "Click 'Shut down'", "Press CPU button", "Switch off Monitor"], c: 1 },
+            { q: "Where can you find the 'Calculator' app?", a: ["MS Office", "Windows Accessories", "Games", "Control Panel"], c: 1 },
+            { q: "What does USB stand for?", a: ["Universal Serial Bus", "United Serial Bus", "Union Serial Bus", "Unit Serial Bus"], c: 0 },
+            { q: "MS Excel is mainly used for:", a: ["Photo edit", "Spreadsheet and calculation", "Letter writing", "Playing Video"], c: 1 },
+            { q: "The physical parts of a computer are called:", a: ["Software", "Hardware", "Malware", "Data"], c: 1 },
+            { q: "The arrow that moves on the screen is called:", a: ["Marker", "Pointer/Cursor", "Stick", "Pen"], c: 1 },
+            { q: "Which key is used to type letters in Capital?", a: ["Enter key", "Caps Lock key", "Backspace", "Num Lock"], c: 1 },
+            { q: "Connection of two or more computers is called:", a: ["Networking", "Typing", "Printing", "Scanning"], c: 0 }
+        ];
+
+        let questions = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+        let studentName = "";
+
+        // Function to shuffle questions randomly
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startExam() {
+            const nameInput = document.getElementById('studentNameInput').value;
+            if (nameInput.trim() === "") {
+                alert("Please enter student name to proceed.");
+                return;
+            }
+            studentName = nameInput;
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainExam').style.display = 'block';
+            document.getElementById('displayStudentName').innerText = "Student: " + studentName;
+            
+            // Randomize questions
+            questions = shuffleArray([...rawQuestions]);
+            userAnswers = new Array(questions.length).fill(null);
+            
+            initGrid();
+            updateUI();
+            startTimer();
+        }
+
+        function initGrid() {
+            const grid = document.getElementById('sidebarGrid');
+            grid.innerHTML = "";
+            questions.forEach((_, i) => {
+                const btn = document.createElement('div');
+                btn.className = 'q-num';
+                btn.id = `nav-${i}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => { currentIndex = i; updateUI(); };
+                grid.appendChild(btn);
+            });
+        }
+
+        function updateUI() {
+            const data = questions[currentIndex];
+            document.getElementById('qLabel').innerText = `Q ${currentIndex + 1}/${questions.length}`;
+            let html = `<div class="q-text">${data.q}</div>`;
+            data.a.forEach((opt, i) => {
+                html += `<label class="option-item ${userAnswers[currentIndex] === i ? 'selected-opt' : ''}">
+                    <input type="radio" name="opt" ${userAnswers[currentIndex] === i ? 'checked' : ''} onchange="userAnswers[${currentIndex}]=${i}; updateUI();"> 
+                    ${String.fromCharCode(65+i)}. ${opt}</label>`;
+            });
+            document.getElementById('qContent').innerHTML = html;
+            document.querySelectorAll('.q-num').forEach((el, i) => {
+                el.classList.toggle('active', i === currentIndex);
+                el.classList.toggle('is-answered', userAnswers[i] !== null);
+            });
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').innerText = currentIndex === questions.length - 1 ? 'Finish' : 'Next';
+        }
+
+        window.changeQuestion = (dir) => {
+            if (currentIndex + dir >= 0 && currentIndex + dir < questions.length) {
+                currentIndex += dir;
+                updateUI();
+            } else if (currentIndex === questions.length - 1 && dir === 1) {
+                calculateResult();
+            }
+        };
+
+        function calculateResult() {
+            let correct = 0, wrong = 0, unattempted = 0;
+            let reviewHTML = '';
+            
+            questions.forEach((q, i) => {
+                const uAns = userAnswers[i];
+                const isCorrect = uAns === q.c;
+                if(uAns === null) unattempted++;
+                else isCorrect ? correct++ : wrong++;
+                
+                reviewHTML += `<div class="review-item">
+                    <p style="font-size:16px;"><b>Q${i+1}: ${q.q}</b></p>
+                    <div class="ans-box correct-ans"><i class="fas fa-check-circle"></i> Sahi Jawab: ${String.fromCharCode(65+q.c)}. ${q.a[q.c]}</div>
+                    ${uAns !== null && !isCorrect ? `<div class="ans-box wrong-ans"><i class="fas fa-times-circle"></i> Aapka Jawab: ${String.fromCharCode(65+uAns)}. ${q.a[uAns]}</div>` : ''}
+                </div>`;
+            });
+
+            const percent = ((correct / questions.length) * 100).toFixed(2);
+            document.getElementById('finalScore').innerText = `${correct}/${questions.length}`;
+            document.getElementById('finalPercent').innerText = percent + "%";
+            document.getElementById('congratsMessage').innerText = `Congratulations, ${studentName}!`;
+            document.getElementById('reviewList').innerHTML = reviewHTML;
+            document.getElementById('mainExam').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+            
+            drawChart(correct, wrong, unattempted);
+            window.scrollTo(0,0);
+        }
+
+        function drawChart(c, w, u) {
+            const data = google.visualization.arrayToDataTable([
+                ['Type', 'Count'],
+                ['Correct', c],
+                ['Wrong', w],
+                ['Unattempted', u]
+            ]);
+            const options = {
+                colors: ['#2e7d32', '#d32f2f', '#cbd5e1'],
+                pieHole: 0.4,
+                chartArea: {width: '100%', height: '80%'},
+                legend: {position: 'bottom'}
+            };
+            const chart = new google.visualization.PieChart(document.getElementById('piechart'));
+            chart.draw(data, options);
+        }
+
+        let timeLeft = 3600; 
+        function startTimer() {
+            setInterval(() => {
+                if (timeLeft <= 0) { calculateResult(); return; }
+                timeLeft--;
+                let h = Math.floor(timeLeft / 3600);
+                let m = Math.floor((timeLeft % 3600) / 60);
+                let s = timeLeft % 60;
+                document.getElementById('timer').innerText = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

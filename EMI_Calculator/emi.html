@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMI Calculator - Sumi CSC Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #27ae60;
+            --input-bg: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #eef2f7;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Card padding badha di gayi hai taaki screenshot mein corners na katen */
+        #calculator-card {
+            background: white;
+            width: 100%;
+            max-width: 800px;
+            padding: 40px; 
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 15px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .welcome-section {
+            background: #e8f4fd;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            color: #2980b9;
+            margin-bottom: 25px;
+            font-size: 18px;
+            border: 1px solid #d0e7f9;
+        }
+
+        .input-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field-group label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-name { color: #e67e22; }
+        .icon-amount { color: #27ae60; }
+        .icon-roi { color: #c0392b; }
+        .icon-fee { color: #8e44ad; }
+
+        input {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: var(--input-bg);
+            font-size: 15px;
+            outline: none;
+        }
+
+        /* Table lining aur margins ki adjustment */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+            margin-top: 10px;
+            table-layout: fixed; /* Column width fix karne ke liye */
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            padding: 12px 8px;
+            text-align: center;
+            border: 1px solid #2c3e50;
+        }
+
+        td {
+            padding: 12px 8px;
+            border: 1px solid #eee;
+            text-align: center;
+            word-wrap: break-word; /* Text ko wrap karne ke liye */
+        }
+
+        tr:nth-child(even) { background: #fcfcfc; }
+
+        .footer-main {
+            margin-top: 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-top: 2px dashed #eee;
+            padding-top: 20px;
+        }
+
+        .footer-left {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .footer-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Print me buttons na dikhen isliye class */
+        .no-print-element { }
+
+        .small-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .btn-jpg { background: #d35400; }
+        .btn-wa { background: #25d366; }
+        .small-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+
+        .time-text {
+            font-size: 12px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .input-container { grid-template-columns: 1fr; }
+            #calculator-card { padding: 20px; }
+            table { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="calculator-card">
+    <div class="header">
+        <h1><i class="fas fa-landmark" style="color:#f1c40f"></i> EMI (Equated Monthly Installments) Calculator</h1>
+    </div>
+
+    <div class="welcome-section" id="welcomeBox">
+        Welcome, Guest
+    </div>
+
+    <div class="input-container">
+        <div class="field-group">
+            <label><i class="fas fa-user icon-name"></i> Enter Your Name</label>
+            <input type="text" id="uName" placeholder="Customer Name..." oninput="calculate()">
+        </div>
+        <div class="field-group">
+            <label><i class="fas fa-money-bill-wave icon-amount"></i> Loan Amount (₹)</label>
+            <input type="number" id="lAmt" value="0" oninput="calculate()">
+        </div>
+        <div class="field-group">
+            <label><i class="fas fa-percent icon-roi"></i> Rate of Interest (%)</label>
+            <input type="number" id="lRoi" value="18" oninput="calculate()">
+        </div>
+        <div class="field-group">
+            <label><i class="fas fa-hand-holding-usd icon-fee"></i> Processing Charge (₹)</label>
+            <input type="number" id="pFee" value="199" oninput="calculate()">
+        </div>
+    </div>
+
+    <h3 style="font-size: 18px; color: var(--primary); margin-bottom: 15px;"><i class="fas fa-chart-pie"></i> EMI Breakdown Calculation</h3>
+    
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 20%;">Tenure</th>
+                <th style="width: 25%;">Monthly EMI</th>
+                <th style="width: 30%;">Total Payable</th>
+                <th style="width: 25%;">Extra Interest</th>
+            </tr>
+        </thead>
+        <tbody id="resultTable"></tbody>
+    </table>
+
+    <div class="footer-main">
+        <div class="footer-left">
+            <i class="fas fa-certificate" style="color:#3498db"></i> Designed by: Sumi CSC Center
+        </div>
+        <div class="footer-right">
+            <div class="btn-group" id="actionButtons">
+                <button class="small-btn btn-jpg" onclick="downloadJPG()">
+                    <i class="fas fa-image"></i> Save as JPG
+                </button>
+                <button class="small-btn btn-wa" onclick="sendWA()">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </button>
+            </div>
+            <div class="time-text" id="genTime">Generated on: --</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        let nameField = document.getElementById('uName').value.trim();
+        let name = nameField || "Guest";
+        let amount = parseFloat(document.getElementById('lAmt').value) || 0;
+        let rate = parseFloat(document.getElementById('lRoi').value) || 0;
+        let fee = parseFloat(document.getElementById('pFee').value) || 0;
+
+        document.getElementById('welcomeBox').innerText = "Welcome, " + name;
+        
+        const tenures = [6, 12, 18, 24, 36, 48, 60];
+        let tableHTML = "";
+
+        tenures.forEach(m => {
+            if(amount > 0 && rate > 0) {
+                let r = (rate / 12) / 100;
+                let emi = amount * r * Math.pow(1 + r, m) / (Math.pow(1 + r, m) - 1);
+                let total = emi * m;
+                let interest = total - amount;
+                
+                tableHTML += `<tr>
+                    <td><b>${m} Months</b></td>
+                    <td>₹${emi.toLocaleString('en-IN', {maximumFractionDigits: 0})}</td>
+                    <td>₹${(total + fee).toLocaleString('en-IN', {maximumFractionDigits: 0})}</td>
+                    <td>₹${interest.toLocaleString('en-IN', {maximumFractionDigits: 0})}</td>
+                </tr>`;
+            } else {
+                tableHTML += `<tr><td>${m} Months</td><td>₹0</td><td>₹0</td><td>₹0</td></tr>`;
+            }
+        });
+
+        document.getElementById('resultTable').innerHTML = tableHTML;
+
+        let d = new Date();
+        let datePart = d.toLocaleDateString('en-GB').replace(/\//g, '-');
+        let timePart = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('genTime').innerText = `Generated on: ${datePart} | ${timePart}`;
+    }
+
+    function getFileName() {
+        let rawName = document.getElementById('uName').value.trim();
+        let fileNamePrefix = rawName.replace(/[^a-z0-9]/gi, '_') || "Customer";
+        let d = new Date();
+        let dateStr = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+        return `${fileNamePrefix}_${dateStr}.jpg`;
+    }
+
+    // Capture settings for high quality and no data hiding
+    const captureOptions = {
+        scale: 3, // HD Quality
+        useCORS: true,
+        logging: false,
+        backgroundColor: "#ffffff",
+        windowWidth: 850 // Screenshot lete waqt width fix rakhega taaki mobile pe na kate
+    };
+
+    function downloadJPG() {
+        const target = document.getElementById('calculator-card');
+        const fileName = getFileName();
+        const btnGroup = document.getElementById('actionButtons');
+
+        // Capture se pehle buttons chhupa sakte hain agar aap chahein
+        btnGroup.style.display = 'none';
+
+        html2canvas(target, captureOptions).then(canvas => {
+            let link = document.createElement('a');
+            link.download = fileName;
+            link.href = canvas.toDataURL("image/jpeg", 1.0);
+            link.click();
+            btnGroup.style.display = 'flex'; // Wapas dikhayen
+        });
+    }
+
+    async function sendWA() {
+        const target = document.getElementById('calculator-card');
+        const fileName = getFileName();
+        let name = document.getElementById('uName').value || "Customer";
+        const btnGroup = document.getElementById('actionButtons');
+
+        btnGroup.style.display = 'none';
+
+        try {
+            const canvas = await html2canvas(target, captureOptions);
+            canvas.toBlob(async (blob) => {
+                btnGroup.style.display = 'flex';
+                if (!blob) return;
+
+                const file = new File([blob], fileName, { type: "image/jpeg" });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Sumi CSC EMI Report',
+                        text: `EMI Details for ${name}`,
+                    });
+                } else {
+                    alert("Aapka browser Direct Share support nahi karta. Pehle 'Save as JPG' karein.");
+                }
+            }, 'image/jpeg', 1.0);
+        } catch (err) {
+            btnGroup.style.display = 'flex';
+            console.error("Sharing failed:", err);
+        }
+    }
+
+    calculate();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sumi CSC - A4 Optimized Budget</title>
+<style>
+    :root { --primary: #2980b9; --accent: #27ae60; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f3f6; margin: 0; padding: 10px; display: flex; justify-content: center; }
+    
+    /* A4 Aspect Ratio Adjustment */
+    .container { 
+        width: 100%; 
+        max-width: 800px; 
+        background: #fff; 
+        padding: 15px; 
+        border-radius: 8px; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+        box-sizing: border-box;
+    }
+
+    h1 { text-align: center; margin: 0 0 10px 0; font-size: 1.4rem; color: #2c3e50; border-bottom: 2px solid var(--primary); padding-bottom: 5px; }
+    .user-header { text-align: center; font-size: 0.9rem; font-weight: bold; color: #5a67d8; margin-bottom: 10px; }
+
+    .top-bar { 
+        display: flex; 
+        justify-content: space-between; 
+        background: #f8fafc; 
+        padding: 10px; 
+        border-radius: 6px; 
+        margin-bottom: 10px; 
+        border: 1px solid #e2e8f0; 
+        font-size: 0.85rem;
+    }
+    
+    input[type="number"] { 
+        padding: 6px; 
+        border: 1.5px solid #cbd5e0; 
+        border-radius: 4px; 
+        font-size: 14px; 
+        font-weight: bold; 
+        width: 100px; 
+        outline: none; 
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-bottom: 10px; table-layout: fixed; }
+    th { background: var(--primary); color: white; padding: 8px; font-size: 11px; text-transform: uppercase; }
+    td { padding: 6px; border-bottom: 1px solid #edf2f7; font-size: 12px; overflow: hidden; }
+
+    .cat-main { font-weight: 600; display: flex; align-items: center; gap: 5px; }
+    .perc-tag { color: #7f8c8d; font-size: 10px; display: block; margin-top: 2px; }
+    .target-box { background: #ebf8ff; color: #2b6cb0; padding: 2px 5px; border-radius: 3px; font-weight: bold; font-size: 10px; display: block; text-align: center; }
+    .amt-input { width: 100%; text-align: right; box-sizing: border-box; padding: 4px; }
+
+    .summary-box { margin-top: 5px; border-radius: 6px; overflow: hidden; font-size: 0.9rem; }
+    .row-item { padding: 10px; display: flex; justify-content: space-between; font-weight: bold; }
+    .total-row { background: #f6e05e; }
+    .status-row { border-top: 1px solid rgba(0,0,0,0.05); transition: 0.3s; }
+    
+    .pos { background: #27ae60; color: white; }
+    .neg { background: #e74c3c; color: white; }
+    .neu { background: #ffffff; border: 1px solid #ddd; }
+
+    .actions { display: flex; gap: 10px; margin-top: 15px; }
+    button { flex: 1; padding: 10px; border: none; border-radius: 5px; color: white; font-weight: bold; cursor: pointer; font-size: 13px; }
+    #save-btn { background: #34495e; }
+    #wa-btn { background: #25D366; }
+
+    .footer { 
+        margin-top: 15px; 
+        padding-top: 8px; 
+        border-top: 1px solid #eee; 
+        display: flex; 
+        justify-content: space-between; 
+        font-size: 10px; 
+        color: #94a3b8; 
+        font-weight: bold; 
+    }
+
+    /* Mobile Compact View */
+    @media (max-width: 600px) {
+        .container { padding: 10px; }
+        th:nth-child(1), td:nth-child(1) { width: 25px; } /* Sl No */
+        th:nth-child(3), td:nth-child(3) { width: 80px; } /* Target */
+        th:nth-child(4), td:nth-child(4) { width: 75px; } /* Amount */
+        .cat-main { font-size: 11px; }
+        .target-box { font-size: 9px; }
+        input[type="number"] { font-size: 12px; width: 100%; }
+    }
+
+    /* A4 Print Optimization */
+    @media print {
+        .actions { display: none !important; }
+        body { background: white; padding: 0; }
+        .container { box-shadow: none; border: none; width: 210mm; height: 297mm; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container" id="capture-area">
+    <h1>💰 Monthly Budget Planner</h1>
+    <div class="user-header" id="user-display"></div>
+
+    <div class="top-bar">
+        <div>📅 <span id="date-display"></span></div>
+        <div>💵 <b>Income:</b> <input type="number" id="income-val" value="0" class="strict-num" oninput="refreshTargets()"></div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width:10%">#</th>
+                <th style="width:45%">Category & %</th>
+                <th style="width:25%">Target</th>
+                <th style="width:20%">Actual ₹</th>
+            </tr>
+        </thead>
+        <tbody id="expense-body"></tbody>
+    </table>
+
+    <div class="summary-box">
+        <div class="row-item total-row">
+            <span>Total Spent:</span>
+            <span id="total-val">₹ 0</span>
+        </div>
+        <div id="status-row" class="row-item status-row neu">
+            <span>Balance:</span>
+            <span id="bal-val">₹ 0</span>
+        </div>
+    </div>
+
+    <div class="actions" data-html2canvas-ignore="true">
+        <button id="save-btn" onclick="downloadJPG()">💾 Save JPG</button>
+        <button id="wa-btn" onclick="shareWA()">📲 WhatsApp</button>
+    </div>
+
+    <div class="footer">
+        <div>Designed by Sumi CSC Center</div>
+        <div id="print-time">Generated on: --/--/----</div>
+    </div>
+</div>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script>
+let userName = prompt("Enter Name:", "Guest") || "Guest";
+document.getElementById("user-display").innerText = `Welcome, ${userName}`;
+
+const now = new Date();
+const todayDate = `${now.getDate()}-${now.getMonth()+1}-${now.getFullYear()}`;
+const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+document.getElementById("date-display").innerText = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+
+const config = [
+    { n: "Investment", p: [0.10, 0.15], i: "📈" },
+    { n: "Room Rent", p: [0.12, 0.18], i: "🏠" },
+    { n: "School Fees", p: [0.15, 0.20], i: "🏫" },
+    { n: "Van Charges", p: [0.05, 0.08], i: "🚐" },
+    { n: "Tuition", p: [0.05, 0.10], i: "🎓" },
+    { n: "Ration", p: [0.15, 0.20], i: "🍚" },
+    { n: "EMI / Loan", p: [0.12, 0.20], i: "💳" },
+    { n: "Milk & Veg", p: [0.05, 0.08], i: "🥦" },
+    { n: "Electricity", p: [0.03, 0.05], i: "⚡" },
+    { n: "Gas Cylinder", p: [0.02, 0.04], i: "🔥" },
+    { n: "Mobile/Data", p: [0.02, 0.04], i: "📱" },
+    { n: "Medical", p: [0.03, 0.05], i: "🏥" },
+    { n: "Insurance", p: [0.03, 0.05], i: "🛡️" },
+    { n: "Shopping", p: [0.04, 0.06], i: "🛍️" },
+    { n: "Travel/Fuel", p: [0.03, 0.05], i: "🚗" },
+    { n: "Others", p: [0.00, 0.05], i: "📦" } 
+];
+
+function applyStrictValidation(el) {
+    el.addEventListener('keydown', e => {
+        if (!['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'].includes(e.key) && (e.key < '0' || e.key > '9')) e.preventDefault();
+    });
+    el.addEventListener('blur', function() { if (this.value === "") this.value = 0; });
+}
+
+function buildTable() {
+    const body = document.getElementById("expense-body");
+    body.innerHTML = "";
+    config.forEach((item, i) => {
+        body.innerHTML += `
+            <tr>
+                <td>${i+1}</td>
+                <td>
+                    <div class="cat-main"><span>${item.i}</span> <span>${item.n}</span></div>
+                    <span class="perc-tag">${Math.round(item.p[0]*100)}%-${Math.round(item.p[1]*100)}%</span>
+                </td>
+                <td><span class="target-box" id="t-${i}">₹0</span></td>
+                <td><input type="number" class="amt-input strict-num" id="in-${i}" value="0"></td>
+            </tr>
+        `;
+    });
+    document.querySelectorAll('.strict-num').forEach(el => {
+        applyStrictValidation(el);
+        el.addEventListener('input', recalc);
+    });
+}
+
+function refreshTargets() {
+    const inc = parseFloat(document.getElementById("income-val").value) || 0;
+    config.forEach((item, i) => {
+        const min = Math.round((inc * item.p[0]) / 100) * 100;
+        const max = Math.round((inc * item.p[1]) / 100) * 100;
+        document.getElementById(`t-${i}`).innerText = `₹${min}-₹${max}`;
+        document.getElementById(`in-${i}`).setAttribute('data-max', max);
+    });
+    recalc();
+}
+
+function recalc() {
+    const inc = parseFloat(document.getElementById("income-val").value) || 0;
+    let spent = 0;
+    document.querySelectorAll(".amt-input").forEach(input => {
+        const val = parseFloat(input.value) || 0;
+        const max = parseFloat(input.getAttribute('data-max')) || 0;
+        spent += val;
+        input.style.color = (inc > 0 && val > max) ? "red" : "black";
+    });
+    const bal = inc - spent;
+    document.getElementById("total-val").innerText = `₹ ${spent}`;
+    document.getElementById("bal-val").innerText = `₹ ${bal}`;
+    const row = document.getElementById("status-row");
+    row.className = "row-item status-row " + (inc > 0 ? (bal >= 0 ? "pos" : "neg") : "neu");
+    
+    const d = new Date();
+    document.getElementById('print-time').innerText = `Generated on: ${todayDate} | ${d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`;
+}
+
+function downloadJPG() {
+    const fname = `${userName.replace(/\s+/g, '_')}_${todayDate}.jpg`;
+    // A4 Portrait Aspect Ratio (0.7)
+    html2canvas(document.getElementById("capture-area"), { scale: 2, useCORS: true }).then(canvas => {
+        const a = document.createElement('a');
+        a.download = fname;
+        a.href = canvas.toDataURL("image/jpeg", 0.9);
+        a.click();
+    });
+}
+
+function shareWA() {
+    const fname = `${userName.replace(/\s+/g, '_')}_${todayDate}.jpg`;
+    html2canvas(document.getElementById("capture-area"), { scale: 2 }).then(canvas => {
+        canvas.toBlob(blob => {
+            const file = new File([blob], fname, { type: "image/jpeg" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({ files: [file] });
+            } else { alert("Saved as JPG. Please share manually."); }
+        }, 'image/jpeg', 0.9);
+    });
+}
+
+buildTable();
+applyStrictValidation(document.getElementById("income-val"));
+recalc();
+</script>
+</body>
+</html>

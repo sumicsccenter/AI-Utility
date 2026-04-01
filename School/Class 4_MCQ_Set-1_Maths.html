@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maths MCQ Test - Sumi CSC Center</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        :root {
+            --primary-bg: #f4f6f9;
+            --sidebar-border: #e2e8f0;
+            --btn-blue: #1c1c74;
+            --success-green: #2e7d32;
+            --danger-red: #d32f2f;
+            --text-dark: #334155;
+            --csc-orange: #f37021;
+            --csc-blue: #094189;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--primary-bg); margin: 0; padding: 15px; color: var(--text-dark); }
+
+        /* Login Screen */
+        #loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 3000; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .login-box { padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 5px solid var(--csc-orange); width: 400px; }
+        .login-box input { width: 100%; padding: 12px; margin: 20px 0; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; box-sizing: border-box;}
+
+        /* Layout */
+        .header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; border-left: 5px solid var(--csc-orange); }
+        .container { display: grid; grid-template-columns: 300px 1fr; gap: 20px; max-width: 1400px; margin: 0 auto; }
+
+        .sidebar { background: white; padding: 20px; border-radius: 8px; border: 1px solid var(--sidebar-border); height: fit-content; position: sticky; top: 20px; }
+        .question-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 15px; }
+        .q-num { height: 35px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500; transition: 0.2s; }
+        .q-num.active { border: 2px solid var(--csc-blue); background: white; font-weight: bold; }
+        .q-num.is-answered { background: #4caf50; color: white; border-color: #4caf50; }
+
+        .question-card { background: white; border-radius: 8px; border: 1px solid var(--sidebar-border); margin-bottom: 20px; min-height: 350px; }
+        .q-header { background: #f8fafc; padding: 10px 20px; border-bottom: 1px solid #f1f5f9; }
+        .q-label { background: white; border: 1px solid var(--csc-blue); padding: 6px 20px; margin-left: -21px; font-weight: bold; border-radius: 0 20px 20px 0; color: var(--csc-blue); }
+        .q-content { padding: 30px; }
+        .q-text { font-size: 18px; font-weight: 500; margin-bottom: 25px; line-height: 1.6; }
+        .option-item { display: flex; align-items: center; padding: 14px 20px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; }
+        .option-item:hover { background: #f0f4ff; }
+        .option-item.selected-opt { border-color: var(--btn-blue); background: #f0f7ff; font-weight: 500; }
+        .option-item input { margin-right: 15px; transform: scale(1.2); cursor: pointer; }
+
+        .controls { background: white; padding: 15px 25px; border-radius: 8px; border: 1px solid var(--sidebar-border); display: flex; justify-content: space-between; position: sticky; bottom: 10px; z-index: 100; }
+        .btn-control { background: var(--btn-blue); color: white; padding: 12px 40px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-control:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+        #resultPage { display: none; position: absolute; top: 0; left: 0; width: 100%; min-height: 100%; background: var(--primary-bg); z-index: 2000; padding: 20px; box-sizing: border-box; }
+        
+        .csc-welcome-header { background: linear-gradient(135deg, var(--csc-blue) 0%, #1c1c74 100%); color: white; padding: 30px; border-radius: 12px; text-align: center; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); border-bottom: 5px solid var(--csc-orange); }
+        .result-container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .review-item { border-bottom: 1px solid #eee; padding: 20px 0; }
+        .ans-box { padding: 10px 15px; border-radius: 4px; margin-top: 8px; font-size: 14px; font-weight: 500; }
+        .correct-ans { background: #e8f5e9; color: var(--success-green); border: 1px solid #c8e6c9; }
+        .wrong-ans { background: #ffebee; color: var(--danger-red); border: 1px solid #ffcdd2; }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="login-box">
+            <h2 style="color:var(--csc-blue)">Sumi CSC Center</h2>
+            <p>Please enter your details to start the Maths Exam</p>
+            <input type="text" id="studentNameInput" placeholder="Enter Full Name of Student" required>
+            <button class="btn-control" style="width:100%; background:var(--csc-orange)" onclick="startExam()">Start Exam Now</button>
+        </div>
+    </div>
+
+    <div id="mainExam" style="display:none;">
+        <div class="header">
+            <div id="displayStudentName" style="color:var(--csc-blue); font-weight:bold;">Student: </div>
+            <div style="font-weight: bold; font-size: 18px; color:var(--btn-blue);">⏱ <span id="timer">01:00:00</span></div>
+        </div>
+
+        <div class="container">
+            <div class="sidebar">
+                <h3 style="margin:0 0 15px 0; font-size: 16px; color:var(--csc-blue);">Questions Palette</h3>
+                <div class="question-grid" id="sidebarGrid"></div>
+            </div>
+
+            <div class="main-content">
+                <div class="question-card">
+                    <div class="q-header"><div class="q-label" id="qLabel">Q 1/50</div></div>
+                    <div class="q-content" id="qContent"></div>
+                </div>
+                <div class="controls">
+                    <button class="btn-control" style="background:white; color:#333; border:1px solid #ccc" onclick="changeQuestion(-1)" id="prevBtn">Previous</button>
+                    <button class="btn-control" id="nextBtn" onclick="changeQuestion(1)">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultPage">
+        <div class="csc-welcome-header">
+            <h1 id="congratsMessage">Congratulations!</h1>
+            <div style="font-size: 18px; margin-top:10px;">Your Maths Exam Performance Report</div>
+        </div>
+
+        <div class="result-container">
+            <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-around; background: #f8fafc; padding: 25px; border-radius: 8px; margin-bottom: 30px;">
+                <div style="text-align:center;">Score <h1 id="finalScore" style="margin:5px 0; color:var(--btn-blue);">0/50</h1></div>
+                <div style="text-align:center;">Percentage <h1 id="finalPercent" style="margin:5px 0; color:var(--csc-orange);">0%</h1></div>
+                <div id="piechart" style="width: 300px; height: 200px;"></div>
+            </div>
+
+            <h3 style="color: var(--csc-blue); border-bottom: 2px solid var(--csc-orange); padding-bottom: 10px;">Review Answers</h3>
+            <div id="reviewList"></div>
+            <button class="btn-control" style="width:100%; margin-top:30px; background:var(--csc-orange);" onclick="location.reload()">Restart Test</button>
+        </div>
+    </div>
+
+    <script>
+        google.charts.load('current', {'packages':['corechart']});
+
+        let rawQuestions = [
+            {q:"What is the smallest prime number?",a:["0","2","1","3"],c:1},
+            {q:"The place value of 7 in the number 5,743 is:",a:["7","70","700","7000"],c:2},
+            {q:"What is the L.C.M. of 6 and 8?",a:["12","24","48","18"],c:1},
+            {q:"Which of the following is a 'Perfect Square'?",a:["20","50","64","75"],c:2},
+            {q:"What is the value of 125 ÷ 5?",a:["15","25","35","5"],c:1},
+            {q:"The predecessor of 1000 is:",a:["1001","999","900","990"],c:1},
+            {q:"What is the sum of the first three odd numbers?",a:["6","9","12","15"],c:1},
+            {q:"Express 1/4 as a percentage:",a:["20%","25%","50%","75%"],c:1},
+            {q:"The Roman numeral for 50 is:",a:["L","C","D","M"],c:0},
+            {q:"What is 0.5 × 0.5?",a:["2.5","0.5","0.25","0.05"],c:2},
+            {q:"An angle greater than 90° but less than 180° is called:",a:["Acute","Obtuse","Right","Reflex"],c:1},
+            {q:"The perimeter of a square with side 5 cm is:",a:["10 cm","25 cm","20 cm","15 cm"],c:2},
+            {q:"How many vertices does a triangle have?",a:["3","4","2","5"],c:0},
+            {q:"The longest chord of a circle is its:",a:["Radius","Diameter","Arc","Sector"],c:1},
+            {q:"A polygon with 6 sides is known as a:",a:["Pentagon","Hexagon","Heptagon","Octagon"],c:1},
+            {q:"The area of a rectangle with length 10 m and breadth 5 m is:",a:["15 sq.m","50 sq.m","30 sq.m","100 sq.m"],c:1},
+            {q:"How many degrees are there in a straight line?",a:["90°","180°","360°","0°"],c:1},
+            {q:"A cube has how many edges?",a:["6","8","12","10"],c:2},
+            {q:"Convert 2.5 kilometers into meters:",a:["250 m","2500 m","25000 m","25 m"],c:1},
+            {q:"The sum of all angles in a quadrilateral is:",a:["180°","360°","90°","540°"],c:1},
+            {q:"If x - 10 = 25, then x is:",a:["15","35","250","10"],c:1},
+            {q:"What is the reciprocal of 2/3?",a:["3/2","2/3","-2/3","1"],c:0},
+            {q:"The value of 2 to the power 4 (2^4) is:",a:["8","16","32","6"],c:1},
+            {q:"In the expression 5y + 3, 'y' is a:",a:["Constant","Variable","Coefficient","Operator"],c:1},
+            {q:"Solve: 3/5 + 1/5:",a:["4/10","4/5","3/25","2/5"],c:1},
+            {q:"Which is an improper fraction?",a:["1/2","3/4","7/5","9/11"],c:2},
+            {q:"What is 10% of 200?",a:["20","10","2","40"],c:0},
+            {q:"If a=2 and b=3, find 2a + b:",a:["5","7","10","8"],c:1},
+            {q:"The product of a number and its reciprocal is always:",a:["0","1","Itself","-1"],c:1},
+            {q:"1/2 of 50 is:",a:["100","25","10","5"],c:1},
+            {q:"What is the average of 10, 20, and 30?",a:["10","20","30","60"],c:1},
+            {q:"A leap year has how many days?",a:["365","366","364","360"],c:1},
+            {q:"If Cost Price = 100 and Selling Price = 120, the profit is:",a:["10","20","220","50"],c:1},
+            {q:"How many minutes are there in 2.5 hours?",a:["120","150","100","250"],c:1},
+            {q:"Which is the smallest 4-digit number?",a:["1000","1111","9999","1001"],c:0},
+            {q:"The H.C.F. of 10 and 15 is:",a:["2","3","5","10"],c:2},
+            {q:"How many zeros are there in one million?",a:["5","6","7","4"],c:1},
+            {q:"The formula for the area of a circle is:",a:["Pi r squared","2 Pi r","Pi d","l x b"],c:0},
+            {q:"What is the square of 13?",a:["130","156","169","144"],c:2},
+            {q:"A right-angled triangle must have one angle of:",a:["45°","90°","180°","60°"],c:1},
+            {q:"Sequence: 2, 4, 8, 16, ...?",a:["20","32","24","64"],c:1},
+            {q:"If 5 men do a job in 10 days, 10 men take:",a:["5 days","20 days","10 days","2 days"],c:0},
+            {q:"Simplest form of 24/36 is:",a:["1/2","2/3","3/4","4/6"],c:1},
+            {q:"Equilateral triangle side 6 cm. Perimeter is:",a:["12 cm","18 cm","24 cm","36 cm"],c:1},
+            {q:"What is 10 to the power 0?",a:["0","10","1","100"],c:2},
+            {q:"3/100 into a decimal:",a:["0.3","0.03","0.003","3.0"],c:1},
+            {q:"How many faces does a cylinder have?",a:["1","2","3","4"],c:2},
+            {q:"If radius is doubled, diameter is multiplied by:",a:["2","4","1","8"],c:0},
+            {q:"Solve: (-5) + (-7):",a:["2","-2","-12","12"],c:2},
+            {q:"Which number is neither prime nor composite?",a:["0","1","2","3"],c:1}
+        ];
+
+        let questions = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+        let studentName = "";
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startExam() {
+            const nameInput = document.getElementById('studentNameInput').value;
+            if (nameInput.trim() === "") {
+                alert("Please enter student name to proceed.");
+                return;
+            }
+            studentName = nameInput;
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainExam').style.display = 'block';
+            document.getElementById('displayStudentName').innerText = "Student: " + studentName;
+            
+            questions = shuffleArray([...rawQuestions]);
+            userAnswers = new Array(questions.length).fill(null);
+            
+            initGrid();
+            updateUI();
+            startTimer();
+        }
+
+        function initGrid() {
+            const grid = document.getElementById('sidebarGrid');
+            grid.innerHTML = "";
+            questions.forEach((_, i) => {
+                const btn = document.createElement('div');
+                btn.className = 'q-num';
+                btn.id = `nav-${i}`;
+                btn.innerText = i + 1;
+                btn.onclick = () => { currentIndex = i; updateUI(); };
+                grid.appendChild(btn);
+            });
+        }
+
+        function updateUI() {
+            const data = questions[currentIndex];
+            document.getElementById('qLabel').innerText = `Q ${currentIndex + 1}/${questions.length}`;
+            let html = `<div class="q-text">${data.q}</div>`;
+            data.a.forEach((opt, i) => {
+                html += `<label class="option-item ${userAnswers[currentIndex] === i ? 'selected-opt' : ''}">
+                    <input type="radio" name="opt" ${userAnswers[currentIndex] === i ? 'checked' : ''} onchange="userAnswers[${currentIndex}]=${i}; updateUI();"> 
+                    ${String.fromCharCode(65+i)}. ${opt}</label>`;
+            });
+            document.getElementById('qContent').innerHTML = html;
+            document.querySelectorAll('.q-num').forEach((el, i) => {
+                el.classList.toggle('active', i === currentIndex);
+                el.classList.toggle('is-answered', userAnswers[i] !== null);
+            });
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').innerText = currentIndex === questions.length - 1 ? 'Finish' : 'Next';
+        }
+
+        window.changeQuestion = (dir) => {
+            if (currentIndex + dir >= 0 && currentIndex + dir < questions.length) {
+                currentIndex += dir;
+                updateUI();
+            } else if (currentIndex === questions.length - 1 && dir === 1) {
+                calculateResult();
+            }
+        };
+
+        function calculateResult() {
+            let correct = 0, wrong = 0, unattempted = 0;
+            let reviewHTML = '';
+            
+            questions.forEach((q, i) => {
+                const uAns = userAnswers[i];
+                const isCorrect = uAns === q.c;
+                if(uAns === null) unattempted++;
+                else isCorrect ? correct++ : wrong++;
+                
+                reviewHTML += `<div class="review-item">
+                    <p style="font-size:16px;"><b>Q${i+1}: ${q.q}</b></p>
+                    <div class="ans-box correct-ans"><i class="fas fa-check-circle"></i> Sahi Jawab: ${String.fromCharCode(65+q.c)}. ${q.a[q.c]}</div>
+                    ${uAns !== null && !isCorrect ? `<div class="ans-box wrong-ans"><i class="fas fa-times-circle"></i> Aapka Jawab: ${String.fromCharCode(65+uAns)}. ${q.a[uAns]}</div>` : ''}
+                </div>`;
+            });
+
+            const percent = ((correct / questions.length) * 100).toFixed(2);
+            document.getElementById('finalScore').innerText = `${correct}/${questions.length}`;
+            document.getElementById('finalPercent').innerText = percent + "%";
+            document.getElementById('congratsMessage').innerText = `Congratulations, ${studentName}!`;
+            document.getElementById('reviewList').innerHTML = reviewHTML;
+            document.getElementById('mainExam').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+            
+            drawChart(correct, wrong, unattempted);
+            window.scrollTo(0,0);
+        }
+
+        function drawChart(c, w, u) {
+            const data = google.visualization.arrayToDataTable([
+                ['Type', 'Count'],
+                ['Correct', c],
+                ['Wrong', w],
+                ['Unattempted', u]
+            ]);
+            const options = {
+                colors: ['#2e7d32', '#d32f2f', '#cbd5e1'],
+                pieHole: 0.4,
+                chartArea: {width: '100%', height: '80%'},
+                legend: {position: 'bottom'}
+            };
+            const chart = new google.visualization.PieChart(document.getElementById('piechart'));
+            chart.draw(data, options);
+        }
+
+        let timeLeft = 3600; 
+        function startTimer() {
+            setInterval(() => {
+                if (timeLeft <= 0) { calculateResult(); return; }
+                timeLeft--;
+                let h = Math.floor(timeLeft / 3600);
+                let m = Math.floor((timeLeft % 3600) / 60);
+                let s = timeLeft % 60;
+                document.getElementById('timer').innerText = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
